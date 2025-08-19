@@ -14,11 +14,9 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Limpar tabela de usuários antes de inserir novos dados
         $this->command->info('Limpando tabela de usuários...');
         User::truncate();
 
-        // Usuários de teste
         $usuarios = [
             [
                 'nome' => 'João Silva',

@@ -7,14 +7,10 @@ use Illuminate\Support\Facades\DB;
 
 class RelatorioController extends Controller
 {
-    /**
-     * Gerar relatório completo com usuários e seus produtos
-     * Inclui quantidade total de produtos e média de preço por usuário
-     */
+
     public function relatorioSql()
     {
         try {
-            // Query SQL pura para relatório completo
             $relatorio = DB::select("
                 SELECT
                     u.id as usuario_id,
@@ -33,7 +29,6 @@ class RelatorioController extends Controller
                 ORDER BY total_produtos DESC, u.nome ASC
             ");
 
-            // Query adicional: Produtos por usuário (detalhado)
             $produtosPorUsuario = DB::select("
                 SELECT
                     u.nome as usuario_nome,
@@ -46,7 +41,6 @@ class RelatorioController extends Controller
                 ORDER BY u.nome ASC, p.preco DESC
             ");
 
-                        // Estatísticas gerais
             $estatisticas = DB::select("
                 SELECT
                     (SELECT COUNT(*) FROM users) as total_usuarios,

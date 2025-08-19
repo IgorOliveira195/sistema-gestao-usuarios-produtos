@@ -34,23 +34,17 @@ const router = createRouter({
   routes
 })
 
-// Guard de autenticação
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('auth_token')
 
-  // Se a rota requer autenticação
   if (to.matched.some(record => record.meta.requiresAuth)) {
     if (!token) {
-      // Não tem token, redireciona para login
       next('/login')
     } else {
-      // Tem token, continua
       next()
     }
   } else {
-    // Rota não requer autenticação
     if (to.path === '/login' && token) {
-      // Já logado tentando acessar login, redireciona para home
       next('/')
     } else {
       next()

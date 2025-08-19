@@ -16,7 +16,6 @@ class ProductControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // Criar usuário autenticado para os testes
         $this->user = User::factory()->create();
         Sanctum::actingAs($this->user);
     }
@@ -26,12 +25,10 @@ class ProductControllerTest extends TestCase
      */
     public function test_index_lista_produtos_do_usuario_logado(): void
     {
-        // Criar produtos para o usuário logado
         $produtosDoUsuario = Product::factory()->count(3)->create([
             'user_id' => $this->user->id
         ]);
 
-        // Criar produtos de outro usuário
         $outroUsuario = User::factory()->create();
         Product::factory()->count(2)->create([
             'user_id' => $outroUsuario->id
@@ -43,7 +40,7 @@ class ProductControllerTest extends TestCase
             ->assertJson([
                 'success' => true
             ])
-            ->assertJsonCount(3, 'data') // Deve retornar apenas os 3 produtos do usuário logado
+            ->assertJsonCount(3, 'data')
             ->assertJsonPath('data.0.user_id', $this->user->id)
             ->assertJsonPath('data.1.user_id', $this->user->id)
             ->assertJsonPath('data.2.user_id', $this->user->id);
@@ -54,7 +51,6 @@ class ProductControllerTest extends TestCase
      */
     public function test_index_filtra_produtos_por_nome(): void
     {
-        // Criar produtos com nomes específicos
         Product::factory()->create([
             'user_id' => $this->user->id,
             'nome' => 'Smartphone Samsung Galaxy'
@@ -70,7 +66,6 @@ class ProductControllerTest extends TestCase
             'nome' => 'Mouse Gamer'
         ]);
 
-        // Filtrar por "Samsung"
         $response = $this->getJson('/api/products?nome=Samsung');
 
         $response->assertStatus(200)
@@ -80,7 +75,6 @@ class ProductControllerTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.nome', 'Smartphone Samsung Galaxy');
 
-        // Filtrar por "gamer" (case insensitive)
         $response = $this->getJson('/api/products?nome=gamer');
 
         $response->assertStatus(200)
@@ -125,7 +119,6 @@ class ProductControllerTest extends TestCase
                 ]
             ]);
 
-        // Verificar se o produto foi criado no banco
         $this->assertDatabaseHas('produtos', [
             'nome' => 'Produto Teste',
             'preco' => 299.99,
@@ -151,7 +144,7 @@ class ProductControllerTest extends TestCase
     {
         $dadosProduto = [
             'nome' => 'Produto Teste',
-            'preco' => -10.50, // Preço negativo
+            'preco' => -10.50,
             'descricao' => 'Descrição teste'
         ];
 
@@ -231,7 +224,6 @@ class ProductControllerTest extends TestCase
                 ]
             ]);
 
-        // Verificar se foi atualizado no banco
         $this->assertDatabaseHas('produtos', [
             'id' => $produto->id,
             'nome' => 'Produto Atualizado',
@@ -280,7 +272,6 @@ class ProductControllerTest extends TestCase
                 'message' => 'Produto excluído com sucesso.'
             ]);
 
-        // Verificar se foi excluído do banco
         $this->assertDatabaseMissing('produtos', [
             'id' => $produto->id
         ]);
@@ -304,7 +295,6 @@ class ProductControllerTest extends TestCase
                 'message' => 'Erro ao excluir produto.'
             ]);
 
-        // Verificar se o produto ainda existe no banco
         $this->assertDatabaseHas('produtos', [
             'id' => $produto->id
         ]);
@@ -315,7 +305,6 @@ class ProductControllerTest extends TestCase
      */
     public function test_index_ordena_produtos_por_data_criacao(): void
     {
-        // Criar produtos em momentos diferentes
         $produto1 = Product::factory()->create([
             'user_id' => $this->user->id,
             'created_at' => now()->subHours(2)
@@ -337,7 +326,6 @@ class ProductControllerTest extends TestCase
 
         $produtos = $response->json('data');
 
-        // Verificar se estão ordenados por data decrescente (mais recente primeiro)
         $this->assertEquals($produto3->id, $produtos[0]['id']);
         $this->assertEquals($produto2->id, $produtos[1]['id']);
         $this->assertEquals($produto1->id, $produtos[2]['id']);
@@ -350,7 +338,7 @@ class ProductControllerTest extends TestCase
     {
         $dadosProduto = [
             'nome' => 'Produto Teste',
-            'preco' => 'abc', // Preço inválido
+            'preco' => 'abc',
             'descricao' => 'Descrição teste'
         ];
 
@@ -368,7 +356,6 @@ class ProductControllerTest extends TestCase
         $dadosProduto = [
             'nome' => 'Produto Sem Descrição',
             'preco' => 99.99
-            // descricao não fornecida
         ];
 
         $response = $this->postJson('/api/products', $dadosProduto);

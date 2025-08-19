@@ -38,11 +38,9 @@
 import { ref, onMounted } from 'vue'
 import api from '../services/axios'
 
-// Estados
 const carregandoProdutos = ref(false)
 const totalProdutos = ref(0)
 
-// Função para buscar total de produtos do usuário logado
 const buscarTotalProdutos = async () => {
   try {
     carregandoProdutos.value = true
@@ -60,13 +58,10 @@ const buscarTotalProdutos = async () => {
 }
 
 
-
-// Carregar dados ao montar o componente
 onMounted(() => {
   buscarTotalProdutos()
 })
 </script>
 
 <style scoped>
-/* Estilos para o dashboard */
 </style>

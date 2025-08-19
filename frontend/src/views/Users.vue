@@ -214,18 +214,15 @@ import Swal from 'sweetalert2'
 
 const router = useRouter()
 
-// Estado para armazenar dados
 const usuarios = ref([])
 const carregando = ref(false)
 const filtroNome = ref('')
 const filtroCpf = ref('')
 
-// Estado do modal
 const modalAberto = ref(false)
 const isEdit = ref(false)
 const salvando = ref(false)
 
-// Formulário
 const form = reactive({
   nome: '',
   cpf: '',
@@ -234,7 +231,6 @@ const form = reactive({
   usuarioId: null
 })
 
-// Headers da tabela
 const headers = [
   { title: 'Nome', key: 'nome', sortable: true },
   { title: 'CPF', key: 'cpf', sortable: true },
@@ -243,7 +239,6 @@ const headers = [
   { title: 'Ações', key: 'acoes', sortable: false, width: '120px' }
 ]
 
-// API Functions
 const filtrarUsuarios = async (filtros = {}) => {
   const params = new URLSearchParams()
   if (filtros.nome) params.append('nome', filtros.nome)
@@ -253,8 +248,6 @@ const filtrarUsuarios = async (filtros = {}) => {
   const response = await api.get('/users', { params })
   return response.data
 }
-
-
 
 const atualizarUsuario = async (id, dados) => {
   try {
@@ -288,13 +281,6 @@ const atualizarUsuario = async (id, dados) => {
   }
 }
 
-
-
-// ========================================
-// FUNÇÕES DA INTERFACE
-// ========================================
-
-// Carregar usuários para a tabela (sempre todos)
 const carregarUsuarios = async () => {
   try {
     carregando.value = true
@@ -310,17 +296,14 @@ const carregarUsuarios = async () => {
   }
 }
 
-// Aplicar filtro por nome e/ou CPF
 const aplicarFiltro = async () => {
   try {
     carregando.value = true
 
-    // Verifica se há algum filtro ativo
     const temFiltroNome = filtroNome.value.trim()
     const temFiltroCpf = filtroCpf.value.trim()
 
     if (temFiltroNome || temFiltroCpf) {
-      // Se tem algum filtro, usa filtrarUsuarios
       const filtros = {}
       if (temFiltroNome) filtros.nome = filtroNome.value
       if (temFiltroCpf) filtros.cpf = filtroCpf.value
@@ -328,7 +311,6 @@ const aplicarFiltro = async () => {
       const resultado = await filtrarUsuarios(filtros)
       usuarios.value = resultado.data.data
     } else {
-      // Se não tem filtro, carrega todos
       await carregarUsuarios()
     }
   } catch (error) {
@@ -339,30 +321,25 @@ const aplicarFiltro = async () => {
   }
 }
 
-// Limpar filtros e carregar todos
 const limparFiltro = async () => {
   filtroNome.value = ''
   filtroCpf.value = ''
   await carregarUsuarios()
 }
 
-// Função para editar usuário
 const editarUsuario = async (usuario) => {
   try {
     carregando.value = true
 
-    // Busca dados atualizados do usuário
     const response = await api.get(`/users/${usuario.id}`)
     const dadosUsuario = response.data.data
 
-    // Preenche o formulário
     Object.assign(form, {
       ...dadosUsuario,
       senha: '',
       usuarioId: dadosUsuario.id
     })
 
-    // Abre modal
     isEdit.value = true
     modalAberto.value = true
 
@@ -382,7 +359,6 @@ const editarUsuario = async (usuario) => {
 
 
 
-// Função para deletar usuário
 const deletarUsuario = async (usuario) => {
   const result = await Swal.fire({
     title: 'Confirmar exclusão',
@@ -428,16 +404,13 @@ const deletarUsuario = async (usuario) => {
   }
 }
 
-// Funções do modal
 const abrirModalNovoUsuario = () => {
-  // Limpa o formulário
   form.nome = ''
   form.cpf = ''
   form.email = ''
   form.senha = ''
   form.usuarioId = null
 
-  // Abre modal em modo criação
   isEdit.value = false
   modalAberto.value = true
 }
@@ -445,7 +418,6 @@ const abrirModalNovoUsuario = () => {
 const fecharModal = () => {
   modalAberto.value = false
   isEdit.value = false
-  // Limpa o formulário
   form.nome = ''
   form.cpf = ''
   form.email = ''
@@ -458,10 +430,8 @@ const salvarUsuario = async () => {
     salvando.value = true
 
     if (isEdit.value) {
-      // Editar usuário existente
       await atualizarUsuario(form.usuarioId, form)
     } else {
-      // Criar novo usuário
       await api.post('/users', form)
 
       Swal.fire({
@@ -493,12 +463,10 @@ const salvarUsuario = async () => {
   }
 }
 
-// Função para voltar ao dashboard
 const voltarDashboard = () => {
   router.push('/')
 }
 
-// Carregar usuários ao montar o componente
 onMounted(() => {
   carregarUsuarios()
 })

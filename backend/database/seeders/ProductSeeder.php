@@ -14,11 +14,9 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
-        // Limpar tabela de produtos antes de inserir novos dados
         $this->command->info('Limpando tabela de produtos...');
         Product::truncate();
 
-        // Buscar usuários existentes
         $users = User::all();
 
         if ($users->isEmpty()) {
@@ -26,7 +24,6 @@ class ProductSeeder extends Seeder
             return;
         }
 
-        // Criar produtos para usuários existentes
         $produtos = [
             [
                 'nome' => 'Smartphone Samsung Galaxy S23',

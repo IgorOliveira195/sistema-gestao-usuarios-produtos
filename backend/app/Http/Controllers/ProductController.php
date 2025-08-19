@@ -9,21 +9,17 @@ use App\Services\Validation\ProductService;
 
 class ProductController extends Controller
 {
-        /**
-     * Listar produtos do usuário logado com filtros opcionais
-     */
+
     public function index(Request $request)
     {
         try {
-            // Buscar apenas produtos do usuário logado
             $query = Product::with('user')->where('user_id', $request->user()->id);
 
-            // Filtrar por nome do produto se fornecido
             if ($request->has('nome') && !empty($request->nome)) {
                 $query->where('nome', 'ILIKE', '%' . $request->nome . '%');
             }
 
-            // Ordenar por data de criação (mais recentes primeiro)
+            // Ordenar por data de criação
             $query->orderBy('created_at', 'desc');
 
             $produtos = $query->get();
@@ -48,9 +44,6 @@ class ProductController extends Controller
         }
     }
 
-    /**
-     * Criar um novo produto para o usuário logado
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -60,7 +53,6 @@ class ProductController extends Controller
         ], ProductService::validarCampos());
 
         try {
-            // Associar automaticamente ao usuário logado
             $validated['user_id'] = $request->user()->id;
 
             $produto = Product::create($validated);
@@ -81,9 +73,6 @@ class ProductController extends Controller
         }
     }
 
-    /**
-     * Exibir um produto específico do usuário logado
-     */
     public function show(Request $request, $id)
     {
         try {
@@ -105,9 +94,6 @@ class ProductController extends Controller
         }
     }
 
-    /**
-     * Atualizar um produto do usuário logado
-     */
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
@@ -138,9 +124,6 @@ class ProductController extends Controller
         }
     }
 
-    /**
-     * Excluir um produto do usuário logado
-     */
     public function destroy(Request $request, $id)
     {
         try {

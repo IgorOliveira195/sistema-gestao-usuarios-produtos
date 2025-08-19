@@ -69,10 +69,8 @@ import Swal from 'sweetalert2'
 
 const router = useRouter()
 
-// Estados
 const carregandoLogout = ref(false)
 
-// Dados do usuário logado
 const userData = ref(JSON.parse(localStorage.getItem('user_data') || '{}'))
 const userName = ref(userData.value.nome || 'Usuário')
 const userEmail = ref(userData.value.email || 'email@exemplo.com')
@@ -89,10 +87,8 @@ const logout = async () => {
   carregandoLogout.value = true
 
   try {
-    // Chamar API de logout
     await api.post('/logout')
 
-    // Limpar dados locais
     localStorage.removeItem('auth_token')
     localStorage.removeItem('user_data')
 
@@ -103,12 +99,10 @@ const logout = async () => {
       timer: 1500,
       showConfirmButton: false
     }).then(() => {
-      // Redirecionar para login
       router.push('/login')
     })
 
   } catch (error) {
-    // Mesmo com erro na API, fazer logout local
     localStorage.removeItem('auth_token')
     localStorage.removeItem('user_data')
     router.push('/login')

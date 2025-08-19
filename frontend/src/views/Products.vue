@@ -28,7 +28,6 @@
           </v-card-title>
 
           <v-card-text>
-            <!-- Filtro -->
             <v-row>
               <v-col cols="12" md="6">
                 <v-text-field
@@ -42,7 +41,6 @@
               </v-col>
             </v-row>
 
-            <!-- Tabela -->
             <v-data-table
               :headers="headers"
               :items="produtosFiltrados"
@@ -51,12 +49,10 @@
               no-data-text="Nenhum produto encontrado"
               loading-text="Carregando produtos..."
             >
-              <!-- Coluna Preço -->
               <template v-slot:item.preco="{ item }">
                 {{ formatarPreco(item.preco) }}
               </template>
 
-              <!-- Coluna Ações -->
               <template v-slot:item.acoes="{ item }">
                 <v-btn
                   icon="mdi-pencil"
@@ -92,7 +88,6 @@
       </v-col>
     </v-row>
 
-    <!-- Modal de Produto -->
     <v-dialog v-model="modalAberto" max-width="600px">
       <v-card>
         <v-card-title>
@@ -175,17 +170,14 @@ import Swal from 'sweetalert2'
 
 const router = useRouter()
 
-// Estados principais
 const carregando = ref(false)
 const salvando = ref(false)
 const modalAberto = ref(false)
 const isEdit = ref(false)
 
-// Dados
 const produtos = ref([])
 const filtro = ref('')
 
-// Estados do formulário
 const form = reactive({
   nome: '',
   preco: '',
@@ -193,14 +185,12 @@ const form = reactive({
   produtoId: null
 })
 
-// Estados de erro
 const errors = reactive({
   nome: '',
   preco: '',
   descricao: ''
 })
 
-// Headers da tabela
 const headers = [
   { title: 'Nome', value: 'nome', key: 'nome' },
   { title: 'Preço', value: 'preco', key: 'preco' },
@@ -209,7 +199,6 @@ const headers = [
   { title: 'Ações', value: 'acoes', key: 'acoes', sortable: false }
 ]
 
-// Produtos filtrados
 const produtosFiltrados = computed(() => {
   if (!filtro.value) {
     return produtos.value
@@ -220,12 +209,9 @@ const produtosFiltrados = computed(() => {
   )
 })
 
-// Função para aplicar filtro
 const aplicarFiltro = () => {
-  // O computed já faz o trabalho automaticamente
 }
 
-// Função para carregar produtos
 const carregarProdutos = async () => {
   try {
     carregando.value = true
@@ -248,41 +234,32 @@ const carregarProdutos = async () => {
   }
 }
 
-// Função para abrir modal de novo produto
 const abrirModalNovoProduto = () => {
-  // Limpa o formulário
   form.nome = ''
   form.preco = ''
   form.descricao = ''
   form.produtoId = null
 
-  // Limpa erros
   limparErros()
 
-  // Abre modal em modo criação
   isEdit.value = false
   modalAberto.value = true
 }
 
-// Função para editar produto
 const editarProduto = async (produto) => {
   try {
     carregando.value = true
 
-    // Busca dados atualizados do produto
     const response = await api.get(`/products/${produto.id}`)
     const dadosProduto = response.data.data
 
-    // Preenche o formulário
     Object.assign(form, {
       ...dadosProduto,
       produtoId: dadosProduto.id
     })
 
-    // Limpa erros
     limparErros()
 
-    // Abre modal
     isEdit.value = true
     modalAberto.value = true
 
@@ -300,17 +277,14 @@ const editarProduto = async (produto) => {
   }
 }
 
-// Função para salvar produto (create ou update)
 const salvarProduto = async () => {
   try {
     salvando.value = true
     limparErros()
 
     if (isEdit.value) {
-      // Editar produto existente
       await atualizarProduto(form.produtoId, form)
     } else {
-      // Criar novo produto
       await api.post('/products', {
         nome: form.nome,
         preco: parseFloat(form.preco),
@@ -334,7 +308,6 @@ const salvarProduto = async () => {
 
   } catch (error) {
     if (error.response?.status === 422) {
-      // Erros de validação
       const validationErrors = error.response.data.errors || {}
       Object.keys(validationErrors).forEach(field => {
         if (errors.hasOwnProperty(field)) {
@@ -356,7 +329,6 @@ const salvarProduto = async () => {
   }
 }
 
-// Função para atualizar produto
 const atualizarProduto = async (id, dados) => {
   try {
     await api.put(`/products/${id}`, {
@@ -381,7 +353,6 @@ const atualizarProduto = async (id, dados) => {
 
   } catch (error) {
     if (error.response?.status === 422) {
-      // Erros de validação
       const validationErrors = error.response.data.errors || {}
       Object.keys(validationErrors).forEach(field => {
         if (errors.hasOwnProperty(field)) {
@@ -401,7 +372,6 @@ const atualizarProduto = async (id, dados) => {
   }
 }
 
-// Função para deletar produto
 const deletarProduto = async (produto) => {
   const result = await Swal.fire({
     title: 'Confirmar exclusão',
@@ -447,20 +417,17 @@ const deletarProduto = async (produto) => {
   }
 }
 
-// Função para fechar modal
 const fecharModal = () => {
   modalAberto.value = false
   limparErros()
 }
 
-// Função para limpar erros
 const limparErros = () => {
   errors.nome = ''
   errors.preco = ''
   errors.descricao = ''
 }
 
-// Função para formatar preço
 const formatarPreco = (preco) => {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -468,12 +435,10 @@ const formatarPreco = (preco) => {
   }).format(preco)
 }
 
-// Função para voltar ao dashboard
 const voltarDashboard = () => {
   router.push('/')
 }
 
-// Carregar produtos ao montar o componente
 onMounted(() => {
   carregarProdutos()
 })

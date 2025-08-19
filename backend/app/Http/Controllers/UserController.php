@@ -26,7 +26,6 @@ class UserController extends Controller
 
             $users = $query->get();
 
-            // Adicionar campos formatados para exibição
             $users->each(function ($user) {
                 $user->created_at_br = $user->created_at_br;
                 $user->updated_at_br = $user->updated_at_br;
@@ -69,7 +68,6 @@ class UserController extends Controller
         ], UserService::validarCampos());
 
         try {
-            // Validar CPF
             $cpfValidacao = UserService::validarCpf($validated['cpf']);
             if (!$cpfValidacao['valido']) {
                 return response()->json([
@@ -78,7 +76,6 @@ class UserController extends Controller
                 ], 422);
             }
 
-            // Validar força da senha
             $senhaValidacao = UserService::validarSenha($validated['senha']);
             if (!$senhaValidacao['valido']) {
                 return response()->json([
@@ -87,7 +84,6 @@ class UserController extends Controller
                 ], 422);
             }
 
-            // Criar usuário (senha será criptografada automaticamente pelo Model)
             $user = User::create($validated);
 
             return response()->json([
@@ -137,7 +133,6 @@ class UserController extends Controller
         try {
             $user = User::findOrFail($id);
 
-            // Validar CPF apenas se foi alterado
             if ($validated['cpf'] !== $user->cpf) {
                 $cpfValidacao = UserService::validarCpf($validated['cpf']);
                 if (!$cpfValidacao['valido']) {
@@ -148,7 +143,6 @@ class UserController extends Controller
                 }
             }
 
-            // Validar força da senha apenas se foi fornecida
             if (!empty($validated['senha'])) {
                 $senhaValidacao = UserService::validarSenha($validated['senha']);
                 if (!$senhaValidacao['valido']) {
@@ -159,12 +153,10 @@ class UserController extends Controller
                 }
             }
 
-            // Remove senha dos dados se estiver vazia (senão será criptografada automaticamente)
             if (empty($validated['senha'])) {
                 unset($validated['senha']);
             }
 
-            // Atualizar usuário
             $user->update($validated);
 
             return response()->json([

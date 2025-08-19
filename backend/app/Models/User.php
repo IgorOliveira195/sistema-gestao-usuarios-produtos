@@ -13,9 +13,6 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable, HasApiTokens;
 
-    /**
-     * Os atributos que podem ser preenchidos em massa.
-     */
     protected $fillable = [
         'nome',
         'cpf',
@@ -23,17 +20,13 @@ class User extends Authenticatable
         'senha',
     ];
 
-    /**
-     * Os atributos que devem ser ocultos na serialização.
-     */
+
     protected $hidden = [
         'senha',
         'remember_token',
     ];
 
-    /**
-     * Define como os atributos devem ser convertidos.
-     */
+
     protected function casts(): array
     {
         return [
@@ -42,9 +35,6 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Substitui o campo de senha para autenticação
-     */
     public function getAuthPassword()
     {
         return $this->senha;
@@ -59,32 +49,26 @@ class User extends Authenticatable
     }
 
     /**
-     * Retorna o CPF sem formatação (apenas números)
+     * Retorna o CPF sem formatação
      */
     public function getCpfNumericoAttribute()
     {
         return FormatService::limparCpf($this->cpf);
     }
 
-    /**
-     * Accessor para formatar created_at como string brasileira para exibição
-     */
+
     public function getCreatedAtBrAttribute()
     {
         return $this->created_at ? $this->created_at->format('d/m/Y') : null;
     }
 
-    /**
-     * Accessor para formatar updated_at como string brasileira para exibição
-     */
+
     public function getUpdatedAtBrAttribute()
     {
         return $this->updated_at ? $this->updated_at->format('d/m/Y') : null;
     }
 
-    /**
-     * Relacionamento: Usuário tem muitos produtos
-     */
+
     public function produtos(): HasMany
     {
         return $this->hasMany(Product::class);

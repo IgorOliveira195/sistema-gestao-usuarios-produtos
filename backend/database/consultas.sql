@@ -1,13 +1,6 @@
 -- ======================================================================
--- ARQUIVO DE CONSULTAS SQL - RELATÓRIOS E ANÁLISES
--- Sistema de Gestão de Usuários e Produtos
--- ======================================================================
-
--- ======================================================================
 -- QUERY A: LISTAR OS USUÁRIOS COM MAIS PRODUTOS
 -- ======================================================================
--- Esta query lista todos os usuários ordenados pela quantidade de produtos
--- que possuem, do maior para o menor.
 
 SELECT
     u.id as usuario_id,
@@ -25,7 +18,6 @@ ORDER BY total_produtos DESC, u.nome ASC;
 -- ======================================================================
 -- QUERY B: BUSCAR O PRODUTO MAIS CARO POR USUÁRIO
 -- ======================================================================
--- Esta query retorna o produto mais caro de cada usuário que possui produtos.
 
 SELECT
     u.id as usuario_id,
@@ -51,8 +43,6 @@ ORDER BY p.preco DESC, u.nome ASC;
 -- ======================================================================
 -- QUERY C: EXIBIR A QUANTIDADE DE PRODUTOS POR FAIXA DE PREÇO
 -- ======================================================================
--- Esta query agrupa os produtos em faixas de preço e mostra quantos produtos
--- existem em cada faixa.
 
 SELECT
     CASE
@@ -96,9 +86,6 @@ ORDER BY
         ELSE 6
     END;
 
--- ======================================================================
--- QUERIES EXTRAS (BÔNUS)
--- ======================================================================
 
 -- QUERY EXTRA 1: Usuários sem produtos
 SELECT

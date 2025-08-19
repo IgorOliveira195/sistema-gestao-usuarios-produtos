@@ -11,9 +11,7 @@ use App\Services\Validation\UserService;
 
 class AuthController extends Controller
 {
-    /**
-     * Login do usuário
-     */
+
     public function login(Request $request)
     {
         $validated = $request->validate([
@@ -26,10 +24,8 @@ class AuthController extends Controller
         ]);
 
         try {
-            // Buscar usuário pelo email
             $user = User::where('email', $validated['email'])->first();
 
-            // Verificar se usuário existe e senha está correta
             if (!$user || !Hash::check($validated['senha'], $user->senha)) {
                 return response()->json([
                     'success' => false,
@@ -64,7 +60,6 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
-            // Revogar token atual
             $request->user()->currentAccessToken()->delete();
 
             return response()->json([

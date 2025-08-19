@@ -38,7 +38,6 @@ class ProductService
      */
     public static function limparPreco($precoFormatado)
     {
-        // Remove R$, espaços, pontos e substitui vírgula por ponto
         $preco = str_replace(['R$', ' ', '.'], '', $precoFormatado);
         $preco = str_replace(',', '.', $preco);
 

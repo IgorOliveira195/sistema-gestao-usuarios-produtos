@@ -75,26 +75,22 @@ import Swal from 'sweetalert2'
 
 const router = useRouter()
 
-// Estado do formulário
 const carregando = ref(false)
 const form = reactive({
   email: '',
   senha: ''
 })
 
-// Estados de erro
 const errors = reactive({
   email: '',
   senha: ''
 })
 
-// Função para limpar erros
 const limparErros = () => {
   errors.email = ''
   errors.senha = ''
 }
 
-// Função para validar campos
 const validarCampos = () => {
   let valido = true
   limparErros()
@@ -115,7 +111,6 @@ const validarCampos = () => {
   return valido
 }
 
-// Função de login
 const login = async () => {
   if (!validarCampos()) {
     return
@@ -126,11 +121,9 @@ const login = async () => {
     const response = await api.post('/login', form)
 
     if (response.data.success) {
-      // Armazenar token no localStorage
       localStorage.setItem('auth_token', response.data.data.token)
       localStorage.setItem('user_data', JSON.stringify(response.data.data.user))
 
-      // Configurar header Authorization para próximas requisições
       api.defaults.headers.common['Authorization'] = `Bearer ${response.data.data.token}`
 
       Swal.fire({
@@ -142,7 +135,6 @@ const login = async () => {
         allowOutsideClick: false,
         allowEscapeKey: false
       }).then(() => {
-        // Redirecionar para home
         router.push('/')
       })
     }
