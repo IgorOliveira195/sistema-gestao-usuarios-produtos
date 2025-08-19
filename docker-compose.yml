@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+
+  #PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: database
+    environment:
+      POSTGRES_DB: produtos_db
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - produtos_network
+    
+
+  #Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    ports:
+      - "8000:8000"
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: Produtos
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      - postgres
+    networks:
+      - produtos_network
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+volumes:
+  postgres_data:
+
+networks:
+  produtos_network:
+    driver: bridge
